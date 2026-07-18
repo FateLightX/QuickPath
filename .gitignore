@@ -1,0 +1,11 @@
+.DS_Store
+.codex/
+build/
+dist/
+*.xcuserstate
+xcuserdata/
+*.swp
+*~
+.idea/
+.vscode/
+DerivedData/
