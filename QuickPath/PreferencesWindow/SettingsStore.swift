@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import FinderSync
 import Observation
@@ -52,13 +53,37 @@ final class SettingsStore {
         guard !isLoadingApps else { return }
         isLoadingApps = true
         FinderManager.shared.refreshInstalledApps { [weak self] names in
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 guard let self else { return }
-                self.availableTerminals = self.installedApps(of: .terminal, names: names, current: self.selectedTerminal)
-                self.availableEditors = self.installedApps(of: .editor, names: names, current: self.selectedEditor)
+                self.availableTerminals = self.installedApps(
+                    of: .terminal,
+                    names: names,
+                    current: self.selectedTerminal,
+                    customNames: DefaultsManager.shared.customTerminalNames
+                )
+                self.availableEditors = self.installedApps(
+                    of: .editor,
+                    names: names,
+                    current: self.selectedEditor,
+                    customNames: DefaultsManager.shared.customEditorNames
+                )
                 self.isLoadingApps = false
             }
         }
+    }
+
+    func addCustomApp(from url: URL, type: AppType) {
+        let name = AppManager.applicationName(at: url)
+        DefaultsManager.shared.addCustomApp(name: name, type: type)
+        isLoading = true
+        if type == .terminal {
+            selectedTerminal = name
+        } else {
+            selectedEditor = name
+        }
+        isLoading = false
+        refreshInstalledApps()
+        notifyChange()
     }
 
     private func loadPersistedValues() {
@@ -76,13 +101,30 @@ final class SettingsStore {
         isLoading = false
     }
 
-    private func installedApps(of type: AppType, names: Set<String>, current: String) -> [App] {
+    private func installedApps(
+        of type: AppType,
+        names: Set<String>,
+        current: String,
+        customNames: [String]
+    ) -> [App] {
         var apps = SupportedApps.allCases
             .filter { $0.type == type && names.contains($0.name) }
             .map(\.app)
-        if !apps.contains(where: { $0.name == current }), let currentApp = SupportedApps.from(name: current)?.app {
-            apps.append(currentApp)
+
+        for custom in customNames {
+            if !apps.contains(where: { $0.name.caseInsensitiveCompare(custom) == .orderedSame }) {
+                apps.append(App(name: custom, type: type))
+            }
         }
+
+        if !apps.contains(where: { $0.name == current }) {
+            if let currentApp = SupportedApps.from(name: current)?.app, currentApp.type == type {
+                apps.append(currentApp)
+            } else if !current.isEmpty {
+                apps.append(App(name: current, type: type))
+            }
+        }
+
         return apps.sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
     }
 
@@ -109,7 +151,12 @@ final class SettingsStore {
     private func persistDefaultApp(type: AppType) {
         guard !isLoading else { return }
         let name = type == .terminal ? selectedTerminal : selectedEditor
-        guard let app = SupportedApps.from(name: name)?.app else { return }
+        let app: App
+        if let supported = SupportedApps.from(name: name)?.app, supported.type == type {
+            app = supported
+        } else {
+            app = App(name: name, type: type)
+        }
         if type == .terminal {
             DefaultsManager.shared.defaultTerminal = app
         } else {

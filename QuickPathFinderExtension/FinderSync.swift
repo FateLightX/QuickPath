@@ -6,17 +6,39 @@ import QuickPathCore
 final class FinderSync: FIFinderSync {
     override init() {
         super.init()
-        let homeDirectory = Self.userHomeDirectory
-        let usersDirectory = homeDirectory.deletingLastPathComponent()
-        var monitoredDirectories: Set<URL> = [usersDirectory]
+        FIFinderSyncController.default().directoryURLs = Self.monitoredDirectories()
+    }
+
+    private static func monitoredDirectories() -> Set<URL> {
+        var directories: Set<URL> = []
+
+        let home = userHomeDirectory
+        let usersDirectory = home.deletingLastPathComponent()
+        directories.insert(usersDirectory)
+        directories.insert(home)
+
         let dataVolumeUsers = URL(
             fileURLWithPath: "/System/Volumes/Data\(usersDirectory.path)",
             isDirectory: true
         )
         if FileManager.default.fileExists(atPath: dataVolumeUsers.path) {
-            monitoredDirectories.insert(dataVolumeUsers)
+            directories.insert(dataVolumeUsers)
         }
-        FIFinderSyncController.default().directoryURLs = monitoredDirectories
+
+        let volumes = URL(fileURLWithPath: "/Volumes", isDirectory: true)
+        if FileManager.default.fileExists(atPath: volumes.path) {
+            directories.insert(volumes)
+        }
+
+        // Common developer and system roots that are frequently used outside $HOME.
+        for path in ["/Applications", "/opt", "/usr/local", "/private/tmp", "/tmp"] {
+            let url = URL(fileURLWithPath: path, isDirectory: true)
+            if FileManager.default.fileExists(atPath: url.path) {
+                directories.insert(url)
+            }
+        }
+
+        return directories
     }
 
     private static var userHomeDirectory: URL {
@@ -47,12 +69,12 @@ final class FinderSync: FIFinderSync {
         switch menuKind {
         case .contextualMenuForContainer, .contextualMenuForItems, .contextualMenuForSidebar:
             let urls = selectedURLs()
-            guard !urls.isEmpty, urls.allSatisfy(isInsideUserHome) else { return NSMenu() }
+            guard !urls.isEmpty else { return NSMenu() }
             guard !DefaultsManager.shared.isHideContextMenuItems else { return NSMenu() }
             return buildMenu(useSubmenu: DefaultsManager.shared.isContextMenuUseSubmenu)
         case .toolbarItemMenu:
             let urls = selectedURLs()
-            guard !urls.isEmpty, urls.allSatisfy(isInsideUserHome) else { return NSMenu() }
+            guard !urls.isEmpty else { return NSMenu() }
             return buildMenu(useSubmenu: false)
         default:
             return NSMenu()
@@ -105,16 +127,6 @@ final class FinderSync: FIFinderSync {
         return []
     }
 
-    private func isInsideUserHome(_ url: URL) -> Bool {
-        let path = url.standardizedFileURL.path
-        let homePath = Self.userHomeDirectory.path
-        let dataVolumeHomePath = "/System/Volumes/Data\(homePath)"
-        return path == homePath
-            || path.hasPrefix(homePath + "/")
-            || path == dataVolumeHomePath
-            || path.hasPrefix(dataVolumeHomePath + "/")
-    }
-
     private func open(_ app: App) {
         do {
             try app.openInSandbox(selectedURLs())
@@ -134,9 +146,7 @@ final class FinderSync: FIFinderSync {
     }
 
     @objc private func copyPath() {
-        let value = selectedURLs()
-            .map { $0.path.shellEscaped() }
-            .joined(separator: "\n")
+        let value = PathLogic.clipboardPaths(from: selectedURLs().map(\.path))
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(value, forType: .string)
     }

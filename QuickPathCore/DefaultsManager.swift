@@ -45,6 +45,16 @@ public final class DefaultsManager {
         set { Defaults[.onlyActivateShortcutsInFinder] = newValue }
     }
 
+    public var customTerminalNames: [String] {
+        get { Defaults[.customTerminals] }
+        set { Defaults[.customTerminals] = deduplicated(newValue) }
+    }
+
+    public var customEditorNames: [String] {
+        get { Defaults[.customEditors] }
+        set { Defaults[.customEditors] = deduplicated(newValue) }
+    }
+
     public var defaultTerminal: App? {
         get { app(named: Defaults[.defaultTerminal], type: .terminal) ?? SupportedApps.terminal.app }
         set { Defaults[.defaultTerminal] = newValue?.name }
@@ -56,22 +66,7 @@ public final class DefaultsManager {
     }
 
     public func getOpenArguments(_ app: App) -> [String] {
-        let command: String
-        switch SupportedApps.from(name: app.name) {
-        case .alacritty: command = Constants.Commands.alacritty
-        case .kitty: command = Constants.Commands.kitty
-        case .wezterm: command = Constants.Commands.wezterm
-        case .tabby: command = Constants.Commands.tabby
-        case .neovim: command = Constants.Commands.neovim
-        case .gitKraken: command = Constants.Commands.gitKraken
-        default: return ["-a", app.name]
-        }
-
-        var arguments = command.split(separator: " ").map(String.init)
-        if arguments.first == "open" {
-            arguments.removeFirst()
-        }
-        return arguments
+        OpenArgumentBuilder.arguments(for: app)
     }
 
     public func firstSetup() {
@@ -84,6 +79,8 @@ public final class DefaultsManager {
         isHideContextMenuItems = false
         isContextMenuUseSubmenu = false
         shouldOnlyActivateShortcutsInFinder = false
+        customTerminalNames = []
+        customEditorNames = []
         defaultTerminal = SupportedApps.terminal.app
         defaultEditor = SupportedApps.textEdit.app
     }
@@ -92,12 +89,41 @@ public final class DefaultsManager {
         Defaults.removePersistentDomain(forName: Constants.Id.group)
     }
 
-    private func app(named name: String?, type: AppType) -> App? {
-        guard let name,
-              let supported = SupportedApps.from(name: name),
-              supported.type == type else {
-            return nil
+    public func addCustomApp(name: String, type: AppType) {
+        switch type {
+        case .terminal:
+            var names = customTerminalNames
+            if !names.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+                names.append(name)
+                customTerminalNames = names
+            }
+            defaultTerminal = App(name: name, type: .terminal)
+        case .editor:
+            var names = customEditorNames
+            if !names.contains(where: { $0.caseInsensitiveCompare(name) == .orderedSame }) {
+                names.append(name)
+                customEditorNames = names
+            }
+            defaultEditor = App(name: name, type: .editor)
         }
-        return supported.app
+    }
+
+    private func app(named name: String?, type: AppType) -> App? {
+        guard let name, !name.isEmpty else { return nil }
+        if let supported = SupportedApps.from(name: name), supported.type == type {
+            return supported.app
+        }
+        return App(name: name, type: type)
+    }
+
+    private func deduplicated(_ names: [String]) -> [String] {
+        var seen = Set<String>()
+        var result: [String] = []
+        for name in names {
+            let key = name.lowercased()
+            guard seen.insert(key).inserted else { continue }
+            result.append(name)
+        }
+        return result
     }
 }

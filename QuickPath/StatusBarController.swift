@@ -25,7 +25,7 @@ final class StatusBarController: NSObject, NSMenuDelegate {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated {
+            Task { @MainActor in
                 self?.applySettings()
             }
         }

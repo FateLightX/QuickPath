@@ -58,9 +58,11 @@
 		95C7C2F2257B7E1E004C8355 /* SupportedApps.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95C7C2F1257B7E1E004C8355 /* SupportedApps.swift */; };
 		95CE277E257E470F0053D76A /* ScriptManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95CE277D257E470F0053D76A /* ScriptManager.swift */; };
 		95CE2789257F2F3A0053D76A /* Error.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95CE2788257F2F3A0053D76A /* Error.swift */; };
-		95DD6296243B211B003550B3 /* ArrayExtensions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DD6295243B211B003550B3 /* ArrayExtensions.swift */; };
 		95DFC1242354A2C300941D3A /* DefaultsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95DFC1232354A2C300941D3A /* DefaultsManager.swift */; };
 		95F5BED5227734E800D505A0 /* SettingsRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 95F5BED4227734E800D505A0 /* SettingsRootView.swift */; };
+		B10000000000000100TEST01 /* PathAndOpenArgumentTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B10000000000000300TEST01 /* PathAndOpenArgumentTests.swift */; };
+		B10000000000000200TEST01 /* QuickPathCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 4725251122680E87003C50DF /* QuickPathCore.framework */; };
+		A1B2C3D40000000100OPENARG /* OpenArgumentBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1B2C3D40000000200OPENARG /* OpenArgumentBuilder.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -79,6 +81,13 @@
 			remoteInfo = QuickPathFinderExtension;
 		};
 		954D67D42355F80E007702D0 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 956C38A9225F7701001CB769 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4725251022680E87003C50DF;
+			remoteInfo = QuickPathCore;
+		};
+		B10000000000000600TEST01 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 956C38A9225F7701001CB769 /* Project object */;
 			proxyType = 1;
@@ -169,9 +178,11 @@
 		95C7C2F1257B7E1E004C8355 /* SupportedApps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportedApps.swift; sourceTree = "<group>"; };
 		95CE277D257E470F0053D76A /* ScriptManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptManager.swift; sourceTree = "<group>"; };
 		95CE2788257F2F3A0053D76A /* Error.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = Error.swift; sourceTree = "<group>"; };
-		95DD6295243B211B003550B3 /* ArrayExtensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ArrayExtensions.swift; sourceTree = "<group>"; };
 		95DFC1232354A2C300941D3A /* DefaultsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DefaultsManager.swift; sourceTree = "<group>"; };
 		95F5BED4227734E800D505A0 /* SettingsRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsRootView.swift; sourceTree = "<group>"; };
+		B10000000000000300TEST01 /* PathAndOpenArgumentTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PathAndOpenArgumentTests.swift; sourceTree = "<group>"; };
+		B10000000000000400TEST01 /* QuickPathCoreTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = QuickPathCoreTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A1B2C3D40000000200OPENARG /* OpenArgumentBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenArgumentBuilder.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -200,6 +211,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B10000000000000A00TEST01 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000200TEST01 /* QuickPathCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -214,6 +233,7 @@
 				4725253422680EFD003C50DF /* FinderManager.swift */,
 				95C7C2ED257B7D63004C8355 /* App.swift */,
 				9592D636258CB9210031CA30 /* AppManager.swift */,
+				A1B2C3D40000000200OPENARG /* OpenArgumentBuilder.swift */,
 				95C7C2F1257B7E1E004C8355 /* SupportedApps.swift */,
 				95CE277D257E470F0053D76A /* ScriptManager.swift */,
 				4725253622680F07003C50DF /* ScriptingBridge */,
@@ -296,6 +316,7 @@
 				4725256022681098003C50DF /* QuickPath */,
 				4725251222680E87003C50DF /* QuickPathCore */,
 				4725254B22680FEB003C50DF /* QuickPathFinderExtension */,
+				B10000000000000C00TEST01 /* QuickPathCoreTests */,
 				956C38B2225F7701001CB769 /* Products */,
 				4725258F22681424003C50DF /* Frameworks */,
 			);
@@ -307,6 +328,7 @@
 				4725251122680E87003C50DF /* QuickPathCore.framework */,
 				4725254A22680FEB003C50DF /* QuickPathFinderExtension.appex */,
 				4725255F22681098003C50DF /* QuickPath.app */,
+				B10000000000000400TEST01 /* QuickPathCoreTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -314,10 +336,17 @@
 		95DD6294243B2102003550B3 /* Extensions */ = {
 			isa = PBXGroup;
 			children = (
-				95DD6295243B211B003550B3 /* ArrayExtensions.swift */,
 				9584EAB72CF06A500080F94F /* PathExtensions.swift */,
 			);
 			path = Extensions;
+			sourceTree = "<group>";
+		};
+		B10000000000000C00TEST01 /* QuickPathCoreTests */ = {
+			isa = PBXGroup;
+			children = (
+				B10000000000000300TEST01 /* PathAndOpenArgumentTests.swift */,
+			);
+			path = QuickPathCoreTests;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -392,6 +421,24 @@
 			productReference = 4725255F22681098003C50DF /* QuickPath.app */;
 			productType = "com.apple.product-type.application";
 		};
+		B10000000000000800TEST01 /* QuickPathCoreTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B10000000000000F00TEST01 /* Build configuration list for PBXNativeTarget "QuickPathCoreTests" */;
+			buildPhases = (
+				B10000000000000900TEST01 /* Sources */,
+				B10000000000000A00TEST01 /* Frameworks */,
+				B10000000000000B00TEST01 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B10000000000000700TEST01 /* PBXTargetDependency */,
+			);
+			name = QuickPathCoreTests;
+			productName = QuickPathCoreTests;
+			productReference = B10000000000000400TEST01 /* QuickPathCoreTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -426,6 +473,10 @@
 							};
 						};
 					};
+					B10000000000000800TEST01 = {
+						CreatedOnToolsVersion = 26.0;
+						TestTargetID = 4725251022680E87003C50DF;
+					};
 				};
 			};
 			buildConfigurationList = 956C38AC225F7701001CB769 /* Build configuration list for PBXProject "QuickPath" */;
@@ -446,6 +497,7 @@
 				4725255E22681098003C50DF /* QuickPath */,
 				4725251022680E87003C50DF /* QuickPathCore */,
 				4725254922680FEB003C50DF /* QuickPathFinderExtension */,
+				B10000000000000800TEST01 /* QuickPathCoreTests */,
 			);
 		};
 /* End PBXProject section */
@@ -473,6 +525,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B10000000000000B00TEST01 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
@@ -488,8 +547,8 @@
 				95CE2789257F2F3A0053D76A /* Error.swift in Sources */,
 				4725253122680EF3003C50DF /* Constants.swift in Sources */,
 				9592D637258CB9210031CA30 /* AppManager.swift in Sources */,
+				A1B2C3D40000000100OPENARG /* OpenArgumentBuilder.swift in Sources */,
 				4725254022680F5A003C50DF /* Terminal.swift in Sources */,
-				95DD6296243B211B003550B3 /* ArrayExtensions.swift in Sources */,
 				9590B68E226C04E000362B93 /* Defaults.swift in Sources */,
 				95DFC1242354A2C300941D3A /* DefaultsManager.swift in Sources */,
 				95C7C2F2257B7E1E004C8355 /* SupportedApps.swift in Sources */,
@@ -524,6 +583,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		B10000000000000900TEST01 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B10000000000000100TEST01 /* PathAndOpenArgumentTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -542,6 +609,11 @@
 			target = 4725251022680E87003C50DF /* QuickPathCore */;
 			targetProxy = 954D67D42355F80E007702D0 /* PBXContainerItemProxy */;
 		};
+		B10000000000000700TEST01 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 4725251022680E87003C50DF /* QuickPathCore */;
+			targetProxy = B10000000000000600TEST01 /* PBXContainerItemProxy */;
+		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -551,8 +623,9 @@
 				CLANG_ENABLE_MODULES = YES;
 				CODE_SIGN_IDENTITY = "";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = YES;
+				ENABLE_TESTABILITY = YES;
 				DEVELOPMENT_TEAM = Q33U8R4U57;
 				"DEVELOPMENT_TEAM[sdk=macosx*]" = C8VX3ZLX5U;
 				DYLIB_COMPATIBILITY_VERSION = 1;
@@ -567,7 +640,7 @@
 					"@loader_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPathCore;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				SKIP_INSTALL = YES;
@@ -585,8 +658,9 @@
 				CODE_SIGN_IDENTITY = "-";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEFINES_MODULE = YES;
+				ENABLE_TESTABILITY = YES;
 				DEVELOPMENT_TEAM = C8VX3ZLX5U;
 				DYLIB_COMPATIBILITY_VERSION = 1;
 				DYLIB_CURRENT_VERSION = 1;
@@ -600,7 +674,7 @@
 					"@loader_path/Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPathCore;
 				PRODUCT_NAME = "$(TARGET_NAME:c99extidentifier)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -619,7 +693,7 @@
 				CODE_SIGN_ENTITLEMENTS = QuickPathFinderExtension/QuickPathFinderExtension.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = C8VX3ZLX5U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = QuickPathFinderExtension/Info.plist;
@@ -629,7 +703,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPath.QuickPathFinderExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -647,7 +721,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = C8VX3ZLX5U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = QuickPathFinderExtension/Info.plist;
@@ -657,7 +731,7 @@
 					"@executable_path/../../../../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPath.QuickPathFinderExtension;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -675,7 +749,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = C8VX3ZLX5U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = QuickPath/Info.plist;
@@ -684,7 +758,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPath;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -701,7 +775,7 @@
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				COMBINE_HIDPI_IMAGES = YES;
-				CURRENT_PROJECT_VERSION = 1;
+				CURRENT_PROJECT_VERSION = 2;
 				DEVELOPMENT_TEAM = C8VX3ZLX5U;
 				ENABLE_HARDENED_RUNTIME = YES;
 				INFOPLIST_FILE = QuickPath/Info.plist;
@@ -710,7 +784,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
-				MARKETING_VERSION = 1.0.0;
+				MARKETING_VERSION = 1.1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPath;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
@@ -835,6 +909,49 @@
 			};
 			name = Release;
 		};
+
+		B10000000000000D00TEST01 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = C8VX3ZLX5U;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPathCoreTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		B10000000000000E00TEST01 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 2;
+				DEVELOPMENT_TEAM = C8VX3ZLX5U;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = wang.jianing.app.QuickPathCoreTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -870,6 +987,15 @@
 			buildConfigurations = (
 				956C38BD225F7701001CB769 /* Debug */,
 				956C38BE225F7701001CB769 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B10000000000000F00TEST01 /* Build configuration list for PBXNativeTarget "QuickPathCoreTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10000000000000D00TEST01 /* Debug */,
+				B10000000000000E00TEST01 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

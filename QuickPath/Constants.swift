@@ -1,4 +1,5 @@
 import Foundation
+import QuickPathCore
 
 enum QuickPathConstants {
     enum Identifier {
@@ -7,9 +8,9 @@ enum QuickPathConstants {
     }
 
     enum Key {
-        static let terminalShortcut = "DefaultTerminalShortcut"
-        static let editorShortcut = "DefaultEditorShortcut"
-        static let copyPathShortcut = "CopyPathShortcut"
+        static let terminalShortcut = Constants.ShortcutKey.terminal
+        static let editorShortcut = Constants.ShortcutKey.editor
+        static let copyPathShortcut = Constants.ShortcutKey.copyPath
     }
 
     static let settingsChanged = Notification.Name("QuickPathSettingsChanged")

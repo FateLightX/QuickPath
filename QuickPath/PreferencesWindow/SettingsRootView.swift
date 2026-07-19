@@ -27,6 +27,7 @@ struct SettingsRootView: View {
         }
         .animation(.smooth(duration: 0.2), value: selectedTab)
         .animation(.smooth(duration: 0.2), value: settings.quickToggle)
+        .animation(.smooth(duration: 0.2), value: settings.hideStatusItem)
         .onAppear {
             reportPreferredSize()
         }
@@ -36,14 +37,20 @@ struct SettingsRootView: View {
         .onChange(of: settings.quickToggle) {
             reportPreferredSize()
         }
+        .onChange(of: settings.hideStatusItem) {
+            reportPreferredSize()
+        }
     }
 
     private var preferredContentHeight: CGFloat {
         switch selectedTab {
         case .general:
-            settings.quickToggle ? 440 : 405
+            var height: CGFloat = 405
+            if settings.quickToggle { height += 36 }
+            if settings.hideStatusItem { height += 28 }
+            return height
         case .shortcuts:
-            230
+            return 230
         }
     }
 

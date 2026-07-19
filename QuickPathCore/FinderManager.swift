@@ -2,15 +2,12 @@
 //  FinderManager.swift
 //  QuickPathCore
 //
-//  Created by Cameron Ingham on 4/17/19.
-//  Copyright © 2019 Cameron Ingham. All rights reserved.
-//
 
 import Cocoa
 import ScriptingBridge
 
 public class FinderManager {
-    
+
     public static var shared = FinderManager()
 
     private let installedAppsQueue = DispatchQueue(label: "wang.jianing.app.QuickPath.installed-apps",
@@ -20,41 +17,66 @@ public class FinderManager {
     private var installedAppsCache: Set<String>?
     private var installedAppsCallbacks = [(Set<String>) -> Void]()
     private var isRefreshingInstalledApps = false
-    
-    /// Get full url to front Finder window or selected file
-    public func getFullUrlToFrontFinderWindowOrSelectedFile() throws -> URL? {
 
-        let finder = SBApplication(bundleIdentifier: Constants.Id.finder)! as FinderApplication
-        
-        var target: FinderItem
-        
-        guard let selection = finder.selection,
-            let selectionItems = selection.get() else {
-                throw OITError.cannotAccessFinder
+    private func finderApplication() throws -> FinderApplication {
+        guard let finder = SBApplication(bundleIdentifier: Constants.Id.finder) as FinderApplication? else {
+            throw OITError.cannotAccessFinder
         }
-        
-        if let firstItem = (selectionItems as! Array<AnyObject>).first {
-            // Files or folders selected
-            target = firstItem as! FinderItem
-        } else {
-            // Check if there are finder windows opened
-            guard let windows = finder.FinderWindows?(),
-                let firstWindow = windows.firstObject else {
-                    print("No Finder windows are opened or selected")
-                    return nil
-            }
-            target = (firstWindow as! FinderFinderWindow).target?.get() as! FinderItem
+        return finder
+    }
+
+    private func finderItem(from object: Any?) -> FinderItem? {
+        guard let object else { return nil }
+        if let item = object as? FinderItem {
+            return item
         }
-        
-        guard let targetUrl = target.URL,
-            let url = URL(string: targetUrl) else {
-                print("target url nil")
-                return nil
+        return nil
+    }
+
+    private func url(from item: FinderItem) -> URL? {
+        guard let targetUrl = item.URL, let url = URL(string: targetUrl) else {
+            return nil
         }
-        
         return url
     }
-    
+
+    /// Get full url to front Finder window or selected file
+    public func getFullUrlToFrontFinderWindowOrSelectedFile() throws -> URL? {
+        let finder = try finderApplication()
+
+        guard let selection = finder.selection,
+              let selectionItems = selection.get() else {
+            throw OITError.cannotAccessFinder
+        }
+
+        let target: FinderItem
+        if let items = selectionItems as? [Any],
+           let first = items.first,
+           let firstItem = finderItem(from: first) {
+            target = firstItem
+        } else if let items = selectionItems as? NSArray,
+                  items.count > 0,
+                  let firstItem = finderItem(from: items.firstObject) {
+            target = firstItem
+        } else {
+            guard let windows = finder.FinderWindows?(),
+                  let firstWindowObject = windows.firstObject,
+                  let window = firstWindowObject as? FinderFinderWindow,
+                  let windowTarget = window.target?.get(),
+                  let windowItem = finderItem(from: windowTarget) else {
+                logw("没有打开的 Finder 窗口或选中项")
+                return nil
+            }
+            target = windowItem
+        }
+
+        guard let url = url(from: target) else {
+            logw("无法解析 Finder 目标路径")
+            return nil
+        }
+        return url
+    }
+
     /// Get full path to front Finder window or selected file
     public func getFullPathToFrontFinderWindowOrSelectedFile() throws -> String {
         guard let url = try getFullUrlToFrontFinderWindowOrSelectedFile() else {
@@ -62,82 +84,61 @@ public class FinderManager {
         }
         return url.path
     }
-    
+
     /// Get full urls to front Finder windows or selected files
     public func getFullUrlsToFrontFinderWindowOrSelectedFile() throws -> [URL] {
-        
-        let finder = SBApplication(bundleIdentifier: Constants.Id.finder)! as FinderApplication
-        
-        var targets: [FinderItem]
-        
+        let finder = try finderApplication()
+
         guard let selection = finder.selection,
-            let selectionItems = selection.get() else {
-                throw OITError.cannotAccessFinder
+              let selectionItems = selection.get() else {
+            throw OITError.cannotAccessFinder
         }
-        
-        if let items = selectionItems as? Array<FinderItem>,
-            items.count > 0 {
-            // Files or folders are selected
+
+        let targets: [FinderItem]
+        if let items = selectionItems as? [FinderItem], !items.isEmpty {
             targets = items
-        } else {
-            // Check if there are opened finder windows
-            guard let windows = finder.FinderWindows?(),
-                let firstWindow = windows.firstObject else {
-                    print("No Finder windows are opened or selected")
-                    return []
+        } else if let items = selectionItems as? NSArray, items.count > 0 {
+            let mapped = items.compactMap { finderItem(from: $0) }
+            if mapped.isEmpty {
+                throw OITError.cannotAccessFinder
             }
-            let topFinderWindow = (firstWindow as! FinderFinderWindow).target?.get() as! FinderItem
-            targets = [topFinderWindow]
+            targets = mapped
+        } else {
+            guard let windows = finder.FinderWindows?(),
+                  let firstWindowObject = windows.firstObject,
+                  let window = firstWindowObject as? FinderFinderWindow,
+                  let windowTarget = window.target?.get(),
+                  let windowItem = finderItem(from: windowTarget) else {
+                logw("没有打开的 Finder 窗口或选中项")
+                return []
+            }
+            targets = [windowItem]
         }
-        
-        let paths = targets.compactMap {
-            $0.URL
-        }.compactMap {
-            URL(string: $0)
-        }
-        
-        return paths
+
+        return targets.compactMap { url(from: $0) }
     }
-    
+
     /// Get full paths to front Finder windows or selected files
     public func getFullPathsToFrontFinderWindowOrSelectedFile() throws -> [String] {
-        let urls = try getFullUrlsToFrontFinderWindowOrSelectedFile()
-        let paths = urls.map {
-            $0.path
-        }
-        return paths
+        try getFullUrlsToFrontFinderWindowOrSelectedFile().map(\.path)
     }
-    
+
     /// Get path to front Finder window or selected file.
     /// If the selected one is file, return it's parent path.
     public func getPathToFrontFinderWindowOrSelectedFile() throws -> String {
-        
         guard let fullUrl = try getFullUrlToFrontFinderWindowOrSelectedFile() else {
             return ""
         }
-        
-        var isDirectory: ObjCBool = false
-        
-        guard FileManager.default.fileExists(atPath: fullUrl.path, isDirectory: &isDirectory) else {
-            print("file does not exist")
-            return ""
-        }
-        
-        // if the selected is a file, then delete last path component
-        guard isDirectory.boolValue else {
-            return fullUrl.deletingLastPathComponent().path
-        }
-        
-        return fullUrl.path
+        return PathLogic.workingDirectory(for: fullUrl.path)
     }
-    
+
     public func getDesktopPath() -> String? {
         FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent("Desktop").path
     }
-    
+
     /// Get the most recently scanned installed applications, if available.
     public func getCachedInstalledApps() -> Set<String>? {
-        return installedAppsQueue.sync {
+        installedAppsQueue.sync {
             installedAppsCache
         }
     }
@@ -177,145 +178,96 @@ public class FinderManager {
 
     private func scanInstalledApps() -> Set<String> {
         var applications: Set<String> = Set()
-        // add system application
         applications.insert("Terminal")
         applications.insert("TextEdit")
-        // neovim is a command-line program (`nvim`), not a `.app`, so probe for its binary
-        if isCommandLineToolInstalled("nvim") {
+        if CommandLineToolLocator.isInstalled("nvim") {
             applications.insert("Neovim")
         }
-        // search
+
         do {
             var searchDirs: Set<URL> = Set()
             let fileManager = FileManager.default
-            // search `/Applications`
-            let applicationDir = "/Applications"
-            if let applicationURL = URL(string: applicationDir) {
+
+            if let applicationURL = URL(string: "/Applications") {
                 searchDirs.insert(applicationURL)
             }
-            // search `$HOME/Applications`
+
             let userApplicationDirURL = fileManager.urls(for: .applicationDirectory, in: .userDomainMask)
-            if userApplicationDirURL.count > 0 {
-                searchDirs.insert(userApplicationDirURL[0])
+            if let first = userApplicationDirURL.first {
+                searchDirs.insert(first)
             }
-            // search `$HOME/Library/Application Support/JetBrains/Toolbox
+
             let libraryDirURL = fileManager.urls(for: .libraryDirectory, in: .userDomainMask)
-            if libraryDirURL.count > 0 {
-                let libDirURL = libraryDirURL[0]
-                let toolboxURL = libDirURL.appendingPathComponent("Application Support")
+            if let libDirURL = libraryDirURL.first {
+                let toolboxURL = libDirURL
+                    .appendingPathComponent("Application Support")
                     .appendingPathComponent("JetBrains")
                     .appendingPathComponent("Toolbox")
                 if fileManager.fileExists(atPath: toolboxURL.path) {
                     searchDirs.insert(toolboxURL)
                 }
             }
-            
+
             var levelCount = 0
-            
             while !searchDirs.isEmpty {
-                // to avoid an infinite loop
                 levelCount += 1
                 if levelCount > 20 {
                     break
                 }
-                
+
                 var tmpSearchDirs = searchDirs
                 for currentDir in searchDirs {
                     let fileURLs = try fileManager.contentsOfDirectory(at: currentDir, includingPropertiesForKeys: nil)
                     for fileURL in fileURLs {
-                        // skip the hidden
                         let baseName = fileURL.lastPathComponent
                         if baseName.hasPrefix(".") {
                             continue
                         }
-                        // add to applications
+
                         if baseName.hasSuffix(".app") {
                             var appName = fileURL.deletingPathExtension().lastPathComponent
-                            
-                            // nixpkgs fixes
-                            do {
-                                // iTerm is installed as iTerm2.app
-                                if appName == "iTerm2" {
-                                    appName = "iTerm"
-                                }
-                                // IntelliJ IDEA and PyCharm community edition have CE appended
-                                else if appName == "IntelliJ IDEA CE" {
-                                    appName = "IntelliJ IDEA"
-                                } else if appName == "PyCharm CE" {
-                                    appName = "PyCharm"
-                                }
+                            if appName == "iTerm2" {
+                                appName = "iTerm"
+                            } else if appName == "IntelliJ IDEA CE" {
+                                appName = "IntelliJ IDEA"
+                            } else if appName == "PyCharm CE" {
+                                appName = "PyCharm"
                             }
-                            
                             applications.insert(appName)
                             continue
                         }
-                        // add subdirectory to searchDirs
-                        var isDir : ObjCBool = false
-                        if fileManager.fileExists(atPath: fileURL.path, isDirectory:&isDir) {
-                            if isDir.boolValue {
-                                // file exists and is a directory
-                                
-                                // check if it is a alias
-                                var isAlias: AnyObject? = nil
-                                do {
-                                    try (fileURL as NSURL).getResourceValue(&isAlias, forKey: URLResourceKey.isAliasFileKey)
-                                } catch _ {}
-                                if let isAlias = isAlias as? Bool {
-                                    // for nix-darwin users, applications installed through nix will be installed into a symlinked (alias) directory called "Nix Apps"
-                                    if fileURL.lastPathComponent == "Nix Apps" {
-                                        // symlink needs to be resolved first
-                                        tmpSearchDirs.insert(URL(string: try fileManager.destinationOfSymbolicLink(atPath: fileURL.absoluteString.removingPercentEncoding!.replacingOccurrences(of: "file://", with: "")))!)
-                                    }
-                                    // skip alias directory
-                                    else if !isAlias {
-                                        tmpSearchDirs.insert(fileURL)
-                                    }
-                                }
-                            } else {
-                                // file exists and is not a directory
+
+                        var isDir: ObjCBool = false
+                        guard fileManager.fileExists(atPath: fileURL.path, isDirectory: &isDir),
+                              isDir.boolValue else {
+                            continue
+                        }
+
+                        var isAlias: AnyObject?
+                        try? (fileURL as NSURL).getResourceValue(&isAlias, forKey: URLResourceKey.isAliasFileKey)
+                        if fileURL.lastPathComponent == "Nix Apps" {
+                            let raw = fileURL.absoluteString
+                                .removingPercentEncoding?
+                                .replacingOccurrences(of: "file://", with: "") ?? fileURL.path
+                            if let destination = try? fileManager.destinationOfSymbolicLink(atPath: raw) {
+                                tmpSearchDirs.insert(URL(fileURLWithPath: destination, isDirectory: true))
                             }
-                        } else {
-                            // file does not exist
+                        } else if let isAlias = isAlias as? Bool, !isAlias {
+                            tmpSearchDirs.insert(fileURL)
                         }
                     }
                     tmpSearchDirs.remove(currentDir)
                 }
                 searchDirs = tmpSearchDirs
             }
-            
         } catch {
-            print(error.localizedDescription)
             logw(error.localizedDescription)
         }
-        
+
         return applications
     }
 
-    /// Check whether a command-line tool is actually installed, by looking in the
-    /// common install locations (Homebrew, MacPorts, Nix, system, user-local) and
-    /// on the user's `PATH`.
     public func isCommandLineToolInstalled(_ tool: String) -> Bool {
-        let fileManager = FileManager.default
-        var searchPaths = [
-            "/opt/homebrew/bin",            // Apple Silicon Homebrew
-            "/usr/local/bin",              // Intel Homebrew
-            "/usr/bin",
-            "/bin",
-            "/opt/local/bin",             // MacPorts
-            "/run/current-system/sw/bin", // Nix
-            NSHomeDirectory() + "/.local/bin",
-        ]
-        // Also honor the directories on the user's PATH, if it is available.
-        if let envPath = ProcessInfo.processInfo.environment["PATH"] {
-            searchPaths.append(contentsOf: envPath.split(separator: ":").map(String.init))
-        }
-        for dir in searchPaths {
-            let fullPath = (dir as NSString).appendingPathComponent(tool)
-            if fileManager.isExecutableFile(atPath: fullPath) {
-                return true
-            }
-        }
-        return false
+        CommandLineToolLocator.isInstalled(tool)
     }
-
 }

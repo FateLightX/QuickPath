@@ -26,8 +26,17 @@ mkdir -p "$DIST_DIR"
 rm -rf "$APP_BUNDLE"
 ditto "$BUILT_APP" "$APP_BUNDLE"
 
-find "$APP_BUNDLE" -type d -name '*.lproj' ! -name 'zh-Hans.lproj' -prune \
-  -exec rm -rf {} +
+# Only strip unused localizations from the app itself.
+# Do NOT touch package resource bundles (e.g. ShortcutRecorder), which crash
+# if their Assets.car / language folders are partially removed.
+if [[ -d "$APP_BUNDLE/Contents/Resources" ]]; then
+  find "$APP_BUNDLE/Contents/Resources" \
+    -maxdepth 1 \
+    -type d \
+    -name '*.lproj' \
+    ! -name 'zh-Hans.lproj' \
+    -exec rm -rf {} +
+fi
 
 find "$APP_BUNDLE/Contents/Frameworks" -mindepth 1 -maxdepth 1 -print0 2>/dev/null \
   | xargs -0 -I{} codesign --force --sign - "{}"
@@ -50,6 +59,16 @@ find "$APP_BUNDLE/Contents/MacOS" -type f -name '*.dylib' -print0 2>/dev/null \
 codesign --force --sign - \
   --entitlements "$ROOT_DIR/QuickPath/QuickPath.entitlements" \
   "$APP_BUNDLE"
+
+# Sanity checks for runtime dependencies that previously caused crashes.
+if [[ ! -d "$APP_BUNDLE/Contents/Resources/ShortcutRecorder_ShortcutRecorder.bundle" ]]; then
+  echo "error: ShortcutRecorder resource bundle missing from app package" >&2
+  exit 1
+fi
+if [[ ! -f "$APP_BUNDLE/Contents/Resources/ShortcutRecorder_ShortcutRecorder.bundle/Contents/Resources/Assets.car" ]]; then
+  echo "error: ShortcutRecorder Assets.car missing from app package" >&2
+  exit 1
+fi
 
 open_app() {
   /usr/bin/open -n "$APP_BUNDLE"

@@ -1,6 +1,7 @@
 import AppKit
 import SwiftUI
 import QuickPathCore
+import UniformTypeIdentifiers
 
 struct GeneralSettingsView: View {
     @Bindable var settings: SettingsStore
@@ -10,29 +11,41 @@ struct GeneralSettingsView: View {
             settingsSection("默认应用") {
                 settingsGroup {
                     settingRow("终端", systemImage: "terminal") {
-                        Picker("终端", selection: $settings.selectedTerminal) {
-                            ForEach(settings.availableTerminals, id: \.name) { app in
-                                Text(app.name).tag(app.name)
+                        HStack(spacing: 8) {
+                            Picker("终端", selection: $settings.selectedTerminal) {
+                                ForEach(settings.availableTerminals, id: \.name) { app in
+                                    Text(app.name).tag(app.name)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .controlSize(.regular)
+                            .frame(width: 150, alignment: .trailing)
+
+                            Button("选择…") {
+                                pickCustomApp(type: .terminal)
                             }
                         }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
-                        .controlSize(.regular)
-                        .frame(width: 180, alignment: .trailing)
                     }
 
                     Divider()
 
                     settingRow("编辑器", systemImage: "curlybraces") {
-                        Picker("编辑器", selection: $settings.selectedEditor) {
-                            ForEach(settings.availableEditors, id: \.name) { app in
-                                Text(app.name).tag(app.name)
+                        HStack(spacing: 8) {
+                            Picker("编辑器", selection: $settings.selectedEditor) {
+                                ForEach(settings.availableEditors, id: \.name) { app in
+                                    Text(app.name).tag(app.name)
+                                }
+                            }
+                            .labelsHidden()
+                            .pickerStyle(.menu)
+                            .controlSize(.regular)
+                            .frame(width: 150, alignment: .trailing)
+
+                            Button("选择…") {
+                                pickCustomApp(type: .editor)
                             }
                         }
-                        .labelsHidden()
-                        .pickerStyle(.menu)
-                        .controlSize(.regular)
-                        .frame(width: 180, alignment: .trailing)
                     }
 
                     if settings.isLoadingApps {
@@ -46,35 +59,43 @@ struct GeneralSettingsView: View {
 
             settingsSection("启动与菜单栏") {
                 settingsGroup {
-                toggleRow("登录时启动", systemImage: "power", isOn: $settings.launchAtLogin)
+                    toggleRow("登录时启动", systemImage: "power", isOn: $settings.launchAtLogin)
 
-                Divider()
-
-                toggleRow(
-                    "隐藏菜单栏图标",
-                    systemImage: "menubar.rectangle",
-                    isOn: $settings.hideStatusItem
-                )
-
-                Divider()
-
-                toggleRow(
-                    "单击菜单栏图标时快速执行",
-                    systemImage: "cursorarrow.click",
-                    isOn: $settings.quickToggle
-                )
-
-                if settings.quickToggle {
                     Divider()
-                    Picker(selection: $settings.quickToggleType) {
-                        Text("在默认终端中打开").tag(QuickToggleType.openWithDefaultTerminal)
-                        Text("在默认编辑器中打开").tag(QuickToggleType.openWithDefaultEditor)
-                        Text("复制路径").tag(QuickToggleType.copyPathToClipboard)
-                    } label: {
-                        SettingsLabel("快速执行操作", systemImage: "bolt")
+
+                    toggleRow(
+                        "隐藏菜单栏图标",
+                        systemImage: "menubar.rectangle",
+                        isOn: $settings.hideStatusItem
+                    )
+
+                    if settings.hideStatusItem {
+                        Text("隐藏后，可再次打开 QuickPath 或从启动台启动以打开设置。")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.vertical, 4)
                     }
-                    .pickerStyle(.menu)
-                }
+
+                    Divider()
+
+                    toggleRow(
+                        "单击菜单栏图标时快速执行",
+                        systemImage: "cursorarrow.click",
+                        isOn: $settings.quickToggle
+                    )
+
+                    if settings.quickToggle {
+                        Divider()
+                        Picker(selection: $settings.quickToggleType) {
+                            Text("在默认终端中打开").tag(QuickToggleType.openWithDefaultTerminal)
+                            Text("在默认编辑器中打开").tag(QuickToggleType.openWithDefaultEditor)
+                            Text("复制路径").tag(QuickToggleType.copyPathToClipboard)
+                        } label: {
+                            SettingsLabel("快速执行操作", systemImage: "bolt")
+                        }
+                        .pickerStyle(.menu)
+                    }
                 }
             }
 
@@ -95,6 +116,12 @@ struct GeneralSettingsView: View {
                             }
                         }
                     }
+
+                    Text("扩展启用后，可在主目录、外置磁盘等 Finder 位置使用右键菜单与工具栏。")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 4)
 
                     Divider()
 
@@ -137,6 +164,19 @@ struct GeneralSettingsView: View {
         }
     }
 
+    private func pickCustomApp(type: AppType) {
+        let panel = NSOpenPanel()
+        panel.canChooseFiles = true
+        panel.canChooseDirectories = false
+        panel.allowsMultipleSelection = false
+        panel.directoryURL = URL(fileURLWithPath: "/Applications", isDirectory: true)
+        panel.allowedContentTypes = [.application]
+        panel.prompt = "选择"
+        panel.message = type == .terminal ? "选择要用作终端的应用" : "选择要用作编辑器的应用"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        settings.addCustomApp(from: url, type: type)
+    }
+
     @ViewBuilder
     private func settingsSection<Content: View>(
         _ title: String,
@@ -168,7 +208,7 @@ struct GeneralSettingsView: View {
     ) -> some View {
         HStack(alignment: .center, spacing: 16) {
             SettingsLabel(title, systemImage: systemImage)
-            Spacer(minLength: 24)
+            Spacer(minLength: 12)
             content()
         }
         .frame(minHeight: 32, alignment: .center)

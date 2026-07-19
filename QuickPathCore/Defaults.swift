@@ -7,7 +7,7 @@ public class DefaultsKeys {
 }
 
 public final class DefaultsKey<Value>: DefaultsKeys {
-    fileprivate let key: String
+    public let key: String
 
     fileprivate init(_ key: String) {
         self.key = key
@@ -25,6 +25,11 @@ public extension DefaultsKeys {
     static let defaultTerminal = DefaultsKey<String>("DefaultTerminal")
     static let defaultEditor = DefaultsKey<String>("DefaultEditor")
     static let onlyActivateShortcutsInFinder = DefaultsKey<Bool>("OnlyActivateShortcutsInFinder")
+    static let customTerminals = DefaultsKey<[String]>("CustomTerminals")
+    static let customEditors = DefaultsKey<[String]>("CustomEditors")
+    static let terminalShortcut = DefaultsKey<String>(Constants.ShortcutKey.terminal)
+    static let editorShortcut = DefaultsKey<String>(Constants.ShortcutKey.editor)
+    static let copyPathShortcut = DefaultsKey<String>(Constants.ShortcutKey.copyPath)
 }
 
 public extension UserDefaults {
@@ -35,6 +40,11 @@ public extension UserDefaults {
 
     subscript(key: DefaultsKey<Bool>) -> Bool {
         get { bool(forKey: key.key) }
+        set { set(newValue, forKey: key.key) }
+    }
+
+    subscript(key: DefaultsKey<[String]>) -> [String] {
+        get { stringArray(forKey: key.key) ?? [] }
         set { set(newValue, forKey: key.key) }
     }
 }

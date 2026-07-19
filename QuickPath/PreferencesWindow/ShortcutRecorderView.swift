@@ -94,14 +94,18 @@ final class GlobalShortcutController {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshRegistration() }
+            Task { @MainActor in
+                self?.refreshRegistration()
+            }
         }
         settingsObserver = NotificationCenter.default.addObserver(
             forName: QuickPathConstants.settingsChanged,
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            MainActor.assumeIsolated { self?.refreshRegistration() }
+            Task { @MainActor in
+                self?.refreshRegistration()
+            }
         }
         refreshRegistration()
     }
